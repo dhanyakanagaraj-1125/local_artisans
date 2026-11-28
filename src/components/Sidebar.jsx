@@ -1,13 +1,16 @@
 import React from 'react'
+import { Link, useLocation } from 'react-router-dom'
 
-function Sidebar({ setPage, currentPage }){
+function Sidebar(){
+
+    const location = useLocation()
 
     const menu = [
-        { name: 'Dashboard', icon: '🏠' },
-        { name: 'Sellers', icon: '👨‍🌾' },
-        { name: 'Products', icon: '📦' },
-        { name: 'Categories', icon: '🏷️' },
-        { name: 'Reviews', icon: '⭐' }
+        { name: 'Dashboard', path: '/', icon: '🏠' },
+        { name: 'Sellers', path: '/sellers', icon: '👨‍🌾' },
+        { name: 'Products', path: '/products', icon: '📦' },
+        { name: 'Categories', path: '/categories', icon: '🏷️' },
+        { name: 'Reviews', path: '/reviews', icon: '⭐' }
     ]
 
     return(
@@ -19,17 +22,22 @@ function Sidebar({ setPage, currentPage }){
 
             {menu.map((item, index) => (
 
-                <div
+                <Link
                     key={index}
-                    onClick={() => setPage(item.name)}
-                    className={`p-3 mb-3 rounded-lg cursor-pointer hover:bg-green-700
-                    ${currentPage === item.name ? 'bg-green-700' : ''}`}
+                    to={item.path}
+                    className={`block p-3 mb-3 rounded-lg
+                    ${location.pathname === item.path
+                    ? 'bg-green-700'
+                    : 'hover:bg-green-800'}`}
                 >
 
-                    <span className="mr-3">{item.icon}</span>
+                    <span className="mr-3">
+                        {item.icon}
+                    </span>
+
                     {item.name}
 
-                </div>
+                </Link>
 
             ))}
 

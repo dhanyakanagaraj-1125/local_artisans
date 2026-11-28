@@ -1,4 +1,6 @@
-import React, { useState } from 'react'
+import React from 'react'
+
+import { BrowserRouter, Routes, Route } from 'react-router-dom'
 
 import Navbar from './components/Navbar'
 import Sidebar from './components/Sidebar'
@@ -11,53 +13,40 @@ import Reviews from './pages/Reviews'
 
 function App(){
 
-    const [currentPage, setCurrentPage] = useState('Dashboard')
-
-    function displayPage(){
-
-        if(currentPage === 'Dashboard'){
-            return <Dashboard />
-        }
-
-        else if(currentPage === 'Sellers'){
-            return <Sellers />
-        }
-
-        else if(currentPage === 'Products'){
-            return <Products />
-        }
-
-        else if(currentPage === 'Categories'){
-            return <Categories />
-        }
-
-        else if(currentPage === 'Reviews'){
-            return <Reviews />
-        }
-
-    }
-
     return(
-        <div className="min-h-screen bg-gray-100">
+        <BrowserRouter>
 
-            <Navbar page={currentPage} />
+            <div className="min-h-screen bg-gray-100">
 
-            <div className="flex flex-col md:flex-row">
+                <Navbar />
 
-                <Sidebar
-                    setPage={setCurrentPage}
-                    currentPage={currentPage}
-                />
+                <div className="flex flex-col md:flex-row">
 
-                <main className="flex-1 p-5 md:p-8 min-w-0">
+                    <Sidebar />
 
-                    {displayPage()}
+                    <main className="flex-1 p-5 md:p-8 min-w-0">
 
-                </main>
+                        <Routes>
+
+                            <Route path="/" element={<Dashboard />} />
+
+                            <Route path="/sellers" element={<Sellers />} />
+
+                            <Route path="/products" element={<Products />} />
+
+                            <Route path="/categories" element={<Categories />} />
+
+                            <Route path="/reviews" element={<Reviews />} />
+
+                        </Routes>
+
+                    </main>
+
+                </div>
 
             </div>
 
-        </div>
+        </BrowserRouter>
     )
 }
 

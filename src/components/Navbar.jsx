@@ -1,21 +1,24 @@
 import React from 'react'
 
-function Navbar({ page }){
+function Navbar(){
 
     return(
-        <nav className="bg-green-800 p-4 text-white flex justify-between items-center">
+        <nav className="bg-green-800 text-white p-4 flex justify-between items-center shadow-md">
 
             <h1 className="text-2xl font-bold">
                 🧶 ArtisanHub
             </h1>
 
-            <h2 className="text-lg font-semibold">
-                {page}
-            </h2>
+            <div className="flex items-center gap-5">
 
-            <div className="flex gap-4">
                 <span>🔔</span>
+
                 <span>👤</span>
+
+                <span className="font-semibold hidden sm:block">
+                    Admin
+                </span>
+
             </div>
 
         </nav>
