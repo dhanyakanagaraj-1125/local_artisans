@@ -1,45 +1,29 @@
+
 import React from 'react'
-import { Link, useLocation } from 'react-router-dom'
+import { Link } from 'react-router-dom'
 
-function Sidebar(){
+function Sidebar() {
 
-    const location = useLocation()
+    return (
+        <aside className="bg-white p-5 w-full md:w-60 shadow">
 
-    const menu = [
-        { name: 'Dashboard', path: '/', icon: '🏠' },
-        { name: 'Sellers', path: '/sellers', icon: '👨‍🌾' },
-        { name: 'Products', path: '/products', icon: '📦' },
-        { name: 'Categories', path: '/categories', icon: '🏷️' },
-        { name: 'Reviews', path: '/reviews', icon: '⭐' }
-    ]
-
-    return(
-        <aside className="bg-green-950 text-white w-full md:w-64 md:min-h-screen p-5">
-
-            <h2 className="text-xl font-bold mb-6">
-                Marketplace
+            <h2 className="text-xl font-bold mb-5">
+                Menu
             </h2>
 
-            {menu.map((item, index) => (
+            <nav className="flex flex-col gap-5">
 
-                <Link
-                    key={index}
-                    to={item.path}
-                    className={`block p-3 mb-3 rounded-lg
-                    ${location.pathname === item.path
-                    ? 'bg-green-700'
-                    : 'hover:bg-green-800'}`}
-                >
+                <Link to="/">🏠 Dashboard</Link>
 
-                    <span className="mr-3">
-                        {item.icon}
-                    </span>
+                <Link to="/sellers">👨‍🎨 Sellers</Link>
 
-                    {item.name}
+                <Link to="/products">🛍️ Products</Link>
 
-                </Link>
+                <Link to="/categories">📦 Categories</Link>
 
-            ))}
+                <Link to="/reviews">⭐ Reviews</Link>
+
+            </nav>
 
         </aside>
     )

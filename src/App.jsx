@@ -1,5 +1,5 @@
-import React from 'react'
 
+import React from 'react'
 import { BrowserRouter, Routes, Route } from 'react-router-dom'
 
 import Navbar from './components/Navbar'
@@ -11,9 +11,9 @@ import Products from './pages/Products'
 import Categories from './pages/Categories'
 import Reviews from './pages/Reviews'
 
-function App(){
+function App() {
 
-    return(
+    return (
         <BrowserRouter>
 
             <div className="min-h-screen bg-gray-100">
@@ -24,7 +24,7 @@ function App(){
 
                     <Sidebar />
 
-                    <main className="flex-1 p-5 md:p-8 min-w-0">
+                    <main className="flex-1 p-5">
 
                         <Routes>
 

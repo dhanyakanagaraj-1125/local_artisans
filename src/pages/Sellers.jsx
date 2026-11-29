@@ -1,120 +1,165 @@
-import React, { useState } from 'react'
 
-function Sellers(){
+import React from 'react'
+import { useState } from 'react'
+import api from '../components/Api'
+
+const Sellers = () => {
 
     const [sellers, setSellers] = useState([])
+    const [name, setName] = useState("")
+    const [email, setEmail] = useState("")
+    const [editId, setEditId] = useState(null)
+    const [error, setError] = useState("")
 
-    const [name, setName] = useState('')
-    const [email, setEmail] = useState('')
-    const [location, setLocation] = useState('')
+    // Get Sellers
+    const getSellers = async () => {
+        try {
+            const response = await api.get("/users")
+            setSellers(response.data)
+            setError("")
+        }
+        catch (error) {
+            console.error("Error fetching sellers:", error)
+            setError("Error fetching sellers")
+        }
+    }
 
-    function addSeller(){
+    // Add Seller
+    const addSeller = async () => {
 
-        if(name === '' || email === '' || location === ''){
-            alert('Please fill all the fields')
+        if (name.trim() === "" || email.trim() === "") {
+            alert("Please enter name and email")
             return
         }
 
-        const newSeller = {
-            id: Date.now(),
-            name: name,
-            email: email,
-            location: location
+        try {
+            const response = await api.post("/users", {
+                name: name,
+                email: email
+            })
+
+            setSellers([...sellers, response.data])
+            setName("")
+            setEmail("")
+            setError("")
         }
-
-        setSellers([...sellers, newSeller])
-
-        setName('')
-        setEmail('')
-        setLocation('')
+        catch (error) {
+            console.error("Error adding seller:", error)
+            setError("Error adding seller")
+        }
     }
 
-    function deleteSeller(id){
-
-        setSellers(sellers.filter((seller) => seller.id !== id))
-
+    // Edit Seller
+    const editSeller = (seller) => {
+        setEditId(seller.id)
+        setName(seller.name)
+        setEmail(seller.email)
     }
 
-    return(
-        <div>
+    // Update Seller
+    const updateSeller = async () => {
+        try {
+            const response = await api.put(`/users/${editId}`, {
+                name: name,
+                email: email
+            })
 
-            <h1 className="text-3xl font-bold mb-6">
-                Seller Management
+            setSellers(
+                sellers.map((seller) =>
+                    seller.id === editId ? response.data : seller
+                )
+            )
+
+            setEditId(null)
+            setName("")
+            setEmail("")
+            setError("")
+        }
+        catch (error) {
+            console.error("Error updating seller:", error)
+            setError("Error updating seller")
+        }
+    }
+
+    return (
+        <div className="p-5">
+
+            <h1 className="text-2xl font-bold mb-5">
+                Artisan Seller Management
             </h1>
 
-            <div className="bg-white p-6 rounded-xl shadow-md max-w-xl">
+            <button
+                onClick={getSellers}
+                className="bg-blue-600 text-white px-4 py-2 rounded"
+            >
+                Get Sellers
+            </button>
 
-                <h2 className="text-xl font-bold mb-4">
-                    Register New Seller
-                </h2>
+            <br /><br />
 
-                <input
-                    type="text"
-                    placeholder="Seller Name"
-                    value={name}
-                    onChange={(e) => setName(e.target.value)}
-                    className="border p-3 w-full rounded-lg mb-4"
-                />
+            <input
+                type="text"
+                placeholder="Enter seller name"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                className="border p-2 rounded mr-2 mb-2"
+            />
 
-                <input
-                    type="email"
-                    placeholder="Email Address"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    className="border p-3 w-full rounded-lg mb-4"
-                />
+            <input
+                type="email"
+                placeholder="Enter seller email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                className="border p-2 rounded mr-2 mb-2"
+            />
 
-                <input
-                    type="text"
-                    placeholder="Seller Location"
-                    value={location}
-                    onChange={(e) => setLocation(e.target.value)}
-                    className="border p-3 w-full rounded-lg mb-4"
-                />
+            <br /><br />
 
+            {editId === null ? (
                 <button
                     onClick={addSeller}
-                    className="bg-green-800 text-white px-6 py-3 rounded-lg hover:bg-green-700"
+                    className="bg-green-700 text-white px-4 py-2 rounded"
                 >
-                    Register Seller
+                    Add Seller
                 </button>
+            ) : (
+                <button
+                    onClick={updateSeller}
+                    className="bg-orange-500 text-white px-4 py-2 rounded"
+                >
+                    Update Seller
+                </button>
+            )}
 
-            </div>
+            {error && (
+                <p className="text-red-600 mt-3">{error}</p>
+            )}
 
-            <h2 className="text-2xl font-bold mt-8 mb-4">
-                Registered Sellers
+            <hr className="my-5" />
+
+            <h2 className="text-xl font-bold mb-4">
+                Seller List
             </h2>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-
+            <ul>
                 {sellers.map((seller) => (
-
-                    <div key={seller.id} className="bg-white p-5 rounded-xl shadow">
-
-                        <h3 className="font-bold text-lg">
-                            👨‍🌾 {seller.name}
-                        </h3>
-
-                        <p className="text-gray-600">
-                            {seller.email}
-                        </p>
-
-                        <p className="text-gray-600">
-                            📍 {seller.location}
-                        </p>
+                    <li
+                        key={seller.id}
+                        className="bg-white p-4 rounded shadow mb-3"
+                    >
+                        <p><b>ID:</b> {seller.id}</p>
+                        <p><b>Name:</b> {seller.name}</p>
+                        <p><b>Email:</b> {seller.email}</p>
 
                         <button
-                            onClick={() => deleteSeller(seller.id)}
-                            className="bg-red-600 text-white px-4 py-2 rounded-lg mt-3"
+                            onClick={() => editSeller(seller)}
+                            className="bg-gray-700 text-white px-3 py-1 rounded mt-2"
                         >
-                            Delete Seller
+                            Edit
                         </button>
-
-                    </div>
-
+                    </li>
                 ))}
-
-            </div>
+            </ul>
 
         </div>
     )
