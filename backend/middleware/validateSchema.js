@@ -1,9 +1,11 @@
 
 const validateSchema = (schema) => {
-
     return (req, res, next) => {
-
-        const { error } = schema.validate(req.body);
+        const { error, value } = schema.validate(req.body, {
+            abortEarly: true,
+            stripUnknown: true,
+            convert: true
+        });
 
         if (error) {
             return res.status(400).json({
@@ -12,9 +14,9 @@ const validateSchema = (schema) => {
             });
         }
 
+        req.body = value;
         next();
     };
-
 };
 
 export default validateSchema;

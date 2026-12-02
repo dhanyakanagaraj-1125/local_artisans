@@ -1,17 +1,26 @@
+
+import cors from "cors";
 import express from "express";
 import helmet from "helmet";
 
+import errorHandler from "./middleware/errorHandler.js";
+
 import userRouter from "./route/userRouter.js";
 import taskRouter from "./route/taskRouter.js";
-import errorHandler from "./middleware/errorHandler.js";
+import productRouter from "./route/productRouter.js";
 
 const app = express();
 
-// Security headers
-app.use(helmet());
+// Allow React frontend to access backend
+app.use(cors({
+    origin: "http://localhost:5173"
+}));
 
 // Read JSON data
 app.use(express.json());
+
+// Security headers
+app.use(helmet());
 
 // Home route
 app.get("/", (req, res) => {
@@ -20,13 +29,16 @@ app.get("/", (req, res) => {
     });
 });
 
-// User API routes
+// User routes
 app.use("/api/users", userRouter);
 
-// Task API routes
+// Task routes
 app.use("/api/tasks", taskRouter);
 
-// Global error handling middleware
+// Product routes
+app.use("/api/products", productRouter);
+
+// Global error handling
 app.use(errorHandler);
 
 export default app;
