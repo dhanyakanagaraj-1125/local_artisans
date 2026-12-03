@@ -1,18 +1,16 @@
 
 import React from 'react'
+import { Link } from 'react-router-dom'
 
 function Navbar() {
 
     return (
-        <nav className="bg-green-800 text-white p-4 flex justify-between items-center">
-
-            <h1 className="text-2xl font-bold">
-                ArtisanHub
-            </h1>
-
-            <p>Local Artisans Marketplace 🛍️</p>
-
-        </nav>
+        <div className="flex space-x-4">
+    <Link to="/" className="hover:underline">Dashboard</Link>
+    <Link to="/tasks" className="hover:underline">Tasks</Link>
+    <Link to="/register" className="hover:underline">Register</Link>
+    <Link to="/login" className="hover:underline">Login</Link>
+</div>
     )
 }
 
