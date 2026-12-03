@@ -4,23 +4,30 @@ import axios from "axios";
 const API_URL = "http://localhost:5000/api/users";
 
 // REGISTER USER
-export const registerUser = async (userData) => {
+export const registerUser = async (user) => {
     const response = await axios.post(
         `${API_URL}/register`,
-        userData
+        user,
+        { withCredentials: true }
     );
-
     return response.data;
 };
 
 // LOGIN USER
-export const loginUser = async (userData) => {
+export const loginUser = async (user) => {
     const response = await axios.post(
         `${API_URL}/login`,
-        userData
+        user,
+        { withCredentials: true }
     );
-
     return response.data;
 };
 
-export default API_URL;
+// GET USER PROFILE
+export const getProfile = async () => {
+    const response = await axios.get(
+        `${API_URL}/profile`,
+        { withCredentials: true }
+    );
+    return response.data;
+};
