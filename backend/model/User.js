@@ -7,6 +7,11 @@ const userSchema = new mongoose.Schema({
         required: true,
         trim: true
     },
+    role: {
+    type: String,
+    enum: ["admin", "seller", "customer"],
+    default: "customer"
+},
     email: {
         type: String,
         required: true,
@@ -16,7 +21,8 @@ const userSchema = new mongoose.Schema({
     },
     password: {
         type: String,
-        required: true
+        required: true,
+        select: false
     }
 }, { timestamps: true });
 

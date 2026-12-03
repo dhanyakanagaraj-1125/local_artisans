@@ -1,8 +1,9 @@
 
 import User from "../model/User.js";
 import bcrypt from "bcryptjs";
+import jwt from "jsonwebtoken";
 
-// REGISTER USER
+//Register User
 export const registerUser = async (req, res) => {
     try {
         const { name, email, password } = req.body;
@@ -13,7 +14,9 @@ export const registerUser = async (req, res) => {
             });
         }
 
-        const existingUser = await User.findOne({ email });
+        const existingUser = await User.findOne({
+            email: email.toLowerCase()
+        });
 
         if (existingUser) {
             return res.status(409).json({
@@ -24,13 +27,13 @@ export const registerUser = async (req, res) => {
         const hashedPassword = await bcrypt.hash(password, 10);
 
         const user = await User.create({
-            name,
-            email,
+            name: name,
+            email: email.toLowerCase(),
             password: hashedPassword
         });
 
         res.status(201).json({
-            message: "User registered successfully",
+            message: "Registration successful",
             user: {
                 id: user._id,
                 name: user.name,
@@ -38,23 +41,19 @@ export const registerUser = async (req, res) => {
             }
         });
 
-    } catch (error) {
-        res.status(500).json({ message: error.message });
+    } catch (err) {
+        res.status(500).json({
+            message: err.message
+        });
     }
 };
 
-// LOGIN USER
+//User Login
 export const loginUser = async (req, res) => {
     try {
-        const { email, password } = req.body;
-
-        if (!email || !password) {
-            return res.status(400).json({
-                message: "Email and password are required"
-            });
-        }
-
-        const user = await User.findOne({ email });
+        const user = await User.findOne({
+            email: req.body.email.toLowerCase()
+        }).select("+password");
 
         if (!user) {
             return res.status(401).json({
@@ -63,7 +62,7 @@ export const loginUser = async (req, res) => {
         }
 
         const isMatch = await bcrypt.compare(
-            password,
+            req.body.password,
             user.password
         );
 
@@ -73,16 +72,60 @@ export const loginUser = async (req, res) => {
             });
         }
 
-        res.status(200).json({
-            message: "Login successful",
-            user: {
+        //Create JWT token
+        const token = jwt.sign(
+            {
                 id: user._id,
                 name: user.name,
-                email: user.email
-            }
+                role: user.role
+            },
+            process.env.JWT_SECRET,
+            { expiresIn: "1d" }
+        );
+
+        //Store token in HttpOnly cookie
+        res.cookie("token", token, {
+            httpOnly: true,
+            secure: process.env.NODE_ENV === "production",
+            sameSite: "lax",
+            maxAge: 24 * 60 * 60 * 1000
+        });
+
+        res.status(200).json({
+            success: true,
+            message: "Login successful"
         });
 
     } catch (error) {
-        res.status(500).json({ message: error.message });
+        console.log("Login error:", error.message);
+
+        res.status(500).json({
+            message: "Login failed"
+        });
+    }
+};
+
+//Get User Profile
+export const getProfile = async (req, res) => {
+    try {
+        const user = await User.findById(
+            req.user.id
+        ).select("-password");
+
+        if (!user) {
+            return res.status(404).json({
+                message: "User not found"
+            });
+        }
+
+        res.status(200).json({
+            success: true,
+            user
+        });
+
+    } catch (error) {
+        res.status(500).json({
+            message: error.message
+        });
     }
 };
