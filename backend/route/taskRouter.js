@@ -9,21 +9,34 @@ import {
     deleteTask
 } from "../controller/taskController.js";
 
+import validateSchema from "../middleware/validateSchema.js";
+import upload from "../middleware/upload.js";
+
 const router = express.Router();
 
-// get all tasks
+// GET all tasks
 router.get("/", getTasks);
 
-// add task
-router.post("/", addTask);
+// POST - Add task with image attachment
+router.post(
+    "/",
+    upload.single("file"),
+    validateSchema,
+    addTask
+);
 
-// get one task
+// GET one task
 router.get("/:id", getTask);
 
-// update task
-router.put("/:id", updateTask);
+// PUT - Update task with image attachment
+router.put(
+    "/:id",
+    upload.single("file"),
+    validateSchema,
+    updateTask
+);
 
-// delete task
+// DELETE task
 router.delete("/:id", deleteTask);
 
 export default router;
