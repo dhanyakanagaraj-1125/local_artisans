@@ -6,7 +6,8 @@ function Register() {
     const [formData, setFormData] = useState({
         name: "",
         email: "",
-        password: ""
+        password: "",
+        role: "customer"
     });
 
     const handleChange = (e) => {
@@ -20,13 +21,19 @@ function Register() {
         e.preventDefault();
 
         try {
-            const data = await registerUser(formData);
+            const data = await registerUser({
+                name: formData.name,
+                email: formData.email,
+                password: formData.password
+            });
+
             alert(data.message);
 
             setFormData({
                 name: "",
                 email: "",
-                password: ""
+                password: "",
+                role: "customer"
             });
         } catch (error) {
             alert(error.response?.data?.message || "Registration failed");
@@ -67,6 +74,21 @@ function Register() {
                     className="w-full border p-2 rounded"
                     required
                 />
+
+                <div>
+    <label className="block mb-1 font-medium">
+        Register As
+    </label>
+
+    <select
+        name="role"
+        value={formData.role}
+        onChange={handleChange}
+        className="w-full border p-2 rounded bg-white cursor-pointer"
+    >
+        <option value="customer">Customer</option>
+    </select>
+</div>
 
                 <button
                     type="submit"

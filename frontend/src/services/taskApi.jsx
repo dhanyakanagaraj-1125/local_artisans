@@ -3,27 +3,48 @@ import axios from "axios";
 
 const API_URL = "http://localhost:5000/api/tasks";
 
-// GET all tasks
 export const getTasks = async () => {
-    const response = await axios.get(API_URL);
+    const response = await axios.get(API_URL, {
+        withCredentials: true
+    });
+
     return response.data;
 };
 
-// POST - Add task with attachment
 export const addTask = async (task) => {
-    const response = await axios.post(API_URL, task);
+    const response = await axios.post(API_URL, task, {
+        withCredentials: true
+    });
+
     return response.data;
 };
 
-// PUT - Update task with attachment
 export const updateTask = async (id, task) => {
-    const response = await axios.put(`${API_URL}/${id}`, task);
+    const response = await axios.put(
+        `${API_URL}/${id}`,
+        task,
+        { withCredentials: true }
+    );
+
     return response.data;
 };
 
-// DELETE task
 export const deleteTask = async (id) => {
-    const response = await axios.delete(`${API_URL}/${id}`);
+    const response = await axios.delete(
+        `${API_URL}/${id}`,
+        { withCredentials: true }
+    );
+
+    return response.data;
+};
+
+export const summarizeTask = async (id) => {
+    const response = await axios.post(
+        `${API_URL}/${id}/summarize`,
+        {},
+        { withCredentials: true }
+    );
+
     return response.data;
 };
 
