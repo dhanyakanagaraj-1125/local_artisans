@@ -6,37 +6,68 @@ import {
     addTask,
     getTask,
     updateTask,
-    deleteTask
+    deleteTask,
+    getActivities
 } from "../controller/taskController.js";
 
 import validateSchema from "../middleware/validateSchema.js";
 import upload from "../middleware/upload.js";
+import authMiddleware from "../middleware/authMiddleware.js";
+import aiRateLimiter from "../middleware/aiRateLimiter.js";
+import { summarizeTask } from "../controller/aiController.js";
 
 const router = express.Router();
 
-// GET all tasks
-router.get("/", getTasks);
+// Check login
+router.use(authMiddleware);
 
-// POST - Add task with image attachment
+// Admin-only middleware
+const adminOnly = (req, res, next) => {
+    if (req.user.role !== "admin") {
+        return res.status(403).json({
+            success: false,
+            message: "Access denied. Admin only."
+        });
+    }
+
+    next();
+};
+
+// Read operations - Admin and Customer
+router.get("/activity", getActivities);
+router.get("/", getTasks);
+router.get("/:id", getTask);
+
+// Create - Admin only
 router.post(
     "/",
+    adminOnly,
     upload.single("file"),
     validateSchema,
     addTask
 );
 
-// GET one task
-router.get("/:id", getTask);
-
-// PUT - Update task with image attachment
+// Update - Admin only
 router.put(
     "/:id",
+    adminOnly,
     upload.single("file"),
     validateSchema,
     updateTask
 );
 
-// DELETE task
-router.delete("/:id", deleteTask);
+// Delete - Admin only
+router.delete(
+    "/:id",
+    adminOnly,
+    deleteTask
+);
+
+// Keep existing AI route
+router.post(
+    "/:id/summarize",
+    aiRateLimiter,
+    summarizeTask
+);
 
 export default router;

@@ -8,6 +8,9 @@ import errorHandler from "./middleware/errorHandler.js";
 import userRouter from "./route/userRouter.js";
 import taskRouter from "./route/taskRouter.js";
 import productRouter from "./route/productRouter.js";
+import aiRouter from "./route/aiRouter.js";
+import notificationRouter from "./route/notificationRouter.js";
+import messageRouter from "./route/messageRouter.js";
 
 const app = express();
 
@@ -41,6 +44,14 @@ app.use("/api/tasks", taskRouter);
 
 // Product routes
 app.use("/api/products", productRouter);
+
+// AI routes
+app.use("/api/ai", aiRouter);
+
+// Notification routes
+app.use("/api/notifications", notificationRouter);
+
+app.use("/api/messages", messageRouter);
 
 // Global error handling
 app.use(errorHandler);
